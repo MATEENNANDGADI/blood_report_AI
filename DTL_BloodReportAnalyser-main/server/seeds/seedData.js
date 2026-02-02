@@ -1,11 +1,31 @@
-require('dotenv').config();
+const path = require('path');
+const dotenv = require('dotenv');
+
+// -------------------------------------------------------------------------
+// FIX: Force load the .env file from the project root (2 folders up)
+// -------------------------------------------------------------------------
+const envPath = path.join(__dirname, '../../.env');
+const result = dotenv.config({ path: envPath });
+
+if (result.error) {
+    console.warn('\n⚠️  WARNING: Could not find .env file at:', envPath);
+    console.warn('   Checking for system environment variables instead...\n');
+} else {
+    console.log('✅ Loaded .env file from:', envPath);
+}
+
 const mongoose = require('mongoose');
+// Adjust these paths if your folder structure is different
 const Organization = require('../models/Organization');
 const Resident = require('../models/Resident');
 
 const seedData = async () => {
     try {
         console.log('🌱 Starting database seeding...\n');
+
+        if (!process.env.MONGODB_URI) {
+            throw new Error('MONGODB_URI is undefined. Please check your .env file.');
+        }
 
         // Connect to MongoDB
         await mongoose.connect(process.env.MONGODB_URI, {
